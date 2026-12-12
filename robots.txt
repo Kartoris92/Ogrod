@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kretowicz.com/sitemap.xml
