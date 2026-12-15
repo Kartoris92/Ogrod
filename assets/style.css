@@ -10,3 +10,9 @@
 @media(max-width:760px){.brand small{font-size:9px}.brand{gap:8px}.brand strong{font-size:24px}body{font-size:16px}.site-header{column-gap:8px}.menu-toggle{padding:8px 10px}}
 
 .brand img{width:72px;height:72px;object-fit:contain;mix-blend-mode:multiply}@media(max-width:760px){.brand img{width:55px;height:55px}}
+
+/* Match the typographic widths of both brand lines at each breakpoint. */
+.brand>span{text-align:center;white-space:nowrap}
+.brand small{letter-spacing:.18em}
+@media(max-width:1000px){.brand small{font-size:9px;letter-spacing:.132em}}
+@media(max-width:760px){.brand small{font-size:9px;letter-spacing:.051em}}
