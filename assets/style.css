@@ -56,7 +56,7 @@
 /* Mobile quick contact: floating actions stay visible during scrolling. */
 .mobile-contact-actions{display:none}
 @media(max-width:760px){
-  .mobile-contact-actions{position:fixed;inset:auto auto calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:20;display:flex;align-items:center;gap:10px}
+  .mobile-contact-actions{position:fixed;inset:auto auto calc(max(110px,17svh,calc(100svh - 87px - min(clamp(320px,125vw,600px),72svh) + 16px)) + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:20;display:flex;align-items:center;gap:10px}
   .mobile-contact-actions a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--olive);color:var(--white);border:1px solid rgba(250,248,245,.75);box-shadow:0 2px 8px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent}
   .mobile-contact-actions a svg{width:26px;height:26px;display:block}
   .mobile-contact-actions a:active{background:#565943}
