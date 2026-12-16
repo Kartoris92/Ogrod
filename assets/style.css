@@ -45,3 +45,10 @@
   .site-header{grid-template-areas:"brand contacts" "nav nav";row-gap:14px}
   .site-header nav{justify-self:end;justify-content:flex-end;flex-wrap:wrap}
 }
+
+/* Mobile: restore logo and menu only; contacts remain in the page contact block. */
+@media(max-width:760px){
+  .site-header,.site-header:has(nav.open){grid-template-areas:"brand menu";row-gap:0}
+  .site-header:has(nav.open){grid-template-areas:"brand menu" "nav nav";row-gap:12px}
+  .site-header .header-contacts{display:none}
+}
