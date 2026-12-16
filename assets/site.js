@@ -34,3 +34,38 @@ if(dialog&&dialog.showModal){
  image.addEventListener('touchcancel',()=>{start=null});
  dialog.addEventListener('close',()=>{image.removeAttribute('src');opener?.focus();start=null});
 }
+
+/* Keep the contact section clear after navigating to it; restore on user scroll, not anchor animation. */
+(() => {
+ const actions=document.querySelector('.mobile-contact-actions');
+ if(!actions)return;
+ const mobile=matchMedia('(max-width:760px)');
+ let hidden=false, start=null;
+ function hide(){if(!mobile.matches)return;hidden=true;actions.style.display='none';}
+ function reveal(){if(!hidden)return;hidden=false;actions.style.removeProperty('display');}
+ function syncHash(){if(location.hash==='#kontakt')hide();else reveal();}
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if(!link||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const url=new URL(link.href,location.href);
+  if(url.origin===location.origin&&url.hash==='#kontakt')hide();
+ });
+ window.addEventListener('hashchange',syncHash);
+ window.addEventListener('pageshow',syncHash);
+ mobile.addEventListener('change',()=>{if(!mobile.matches)reveal();});
+ window.addEventListener('touchstart',event=>{
+  start=hidden&&event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null;
+ },{passive:true});
+ window.addEventListener('touchmove',event=>{
+  if(!hidden||!start||event.touches.length!==1)return;
+  const dx=event.touches[0].clientX-start.x,dy=event.touches[0].clientY-start.y;
+  if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){reveal();start=null;}
+ },{passive:true});
+ window.addEventListener('touchend',()=>{start=null;},{passive:true});
+ window.addEventListener('touchcancel',()=>{start=null;},{passive:true});
+ window.addEventListener('wheel',event=>{if(Math.abs(event.deltaY)>Math.abs(event.deltaX))reveal();},{passive:true});
+ window.addEventListener('keydown',event=>{
+  if(!event.target.matches?.('input,textarea,select,button,[contenteditable]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key))reveal();
+ });
+ syncHash();
+})();
