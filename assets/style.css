@@ -16,3 +16,18 @@
 .brand small{letter-spacing:.18em}
 @media(max-width:1000px){.brand small{font-size:9px;letter-spacing:.132em}}
 @media(max-width:760px){.brand small{font-size:9px;letter-spacing:.051em}}
+
+/* Header contacts: approved layout, above navigation on desktop. */
+.site-header{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"brand contacts" "brand nav";align-items:center;column-gap:26px;row-gap:12px}
+.site-header .brand{grid-area:brand}
+.header-contacts{grid-area:contacts;display:flex;align-items:center;justify-content:flex-end;gap:22px;min-width:0}
+.header-phone{font-weight:700;font-size:16px;line-height:1.4;white-space:nowrap;display:inline-flex;align-items:center;min-height:36px}
+.header-phone:hover{text-decoration:underline;text-underline-offset:4px}
+.header-socials{display:flex;align-items:center;gap:10px}
+.header-social{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;line-height:1;flex-shrink:0}
+.header-social svg{display:block;width:24px;height:24px;transition:opacity .2s}
+.header-social:hover svg{opacity:.75}
+.site-header nav{grid-area:nav;justify-self:end}
+@media(min-width:761px) and (max-width:1100px){.site-header{grid-template-areas:"brand contacts" "nav nav";row-gap:16px}.site-header nav{justify-self:end;justify-content:flex-end}}
+@media(max-width:760px){.site-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand menu" "contacts contacts" "nav nav";column-gap:8px;row-gap:12px}.site-header .menu-toggle{grid-area:menu;justify-self:end}.header-contacts{justify-content:space-between;gap:8px;width:100%}.header-phone{font-size:15px;min-height:44px}.header-socials{gap:0}.header-social{min-width:44px;min-height:44px}.site-header nav{justify-self:stretch}.site-header nav.open{display:flex}.site-header .brand{min-width:0}}
+@media(max-width:350px){.header-social{min-width:40px}.header-phone{font-size:14px}.site-header .brand strong{font-size:21px}.site-header .brand small{font-size:8px}.site-header .brand img{width:45px;height:45px}}
