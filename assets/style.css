@@ -60,3 +60,23 @@
   .mobile-contact-actions a svg{width:26px;height:26px;display:block}
   .mobile-contact-actions a:active{background:#565943}
 }
+
+
+/* Consistent editorial text alignment on all pages. */
+main p:not(.contact-extra){
+  text-align:justify;
+  text-align-last:left;
+  -webkit-hyphens:auto;
+  hyphens:auto;
+  overflow-wrap:break-word;
+}
+main :is(h1,h2,h3){text-wrap:balance;overflow-wrap:break-word}
+main summary{overflow-wrap:break-word}
+/* Narrow tablet columns need a natural right edge to avoid wide word gaps. */
+@media (min-width:761px) and (max-width:1100px){
+  main .services p:not(.contact-extra),main .project-copy p:not(.contact-extra){text-align:left;text-wrap:pretty}
+}
+@media(max-width:760px){
+  main p:not(.contact-extra){max-width:100%}
+  main .split>*,main .project-copy,main .contact-grid>*,main .services article,main .servicehero-copy{min-width:0}
+}
