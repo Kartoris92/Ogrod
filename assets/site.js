@@ -78,6 +78,35 @@ if(dialog&&dialog.showModal){
  const actions=document.querySelector('.mobile-contact-actions');
  if(!actions)return;
  const mobile=matchMedia('(max-width:760px)');
+ // Homepage: show quick contacts only between the start of scrolling and the contact phone.
+ if(actions.hasAttribute('data-scroll-visibility')){
+  const phone=document.querySelector('#kontakt .contact-links a[href^="tel:"]');
+  let frame=0;
+  function update(){
+   frame=0;
+   const viewport=window.visualViewport;
+   const bottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
+   const nearPhone=phone&&phone.getBoundingClientRect().top<=bottom+24;
+   actions.classList.toggle('is-visible',mobile.matches&&window.scrollY>24&&!nearPhone);
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('pageshow',schedule);
+  window.addEventListener('load',schedule);
+  mobile.addEventListener('change',schedule);
+  window.visualViewport?.addEventListener('resize',schedule,{passive:true});
+  window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
+  if('ResizeObserver' in window){
+   const observer=new ResizeObserver(schedule);
+   const main=document.querySelector('main');
+   if(main)observer.observe(main);
+   if(phone)observer.observe(phone);
+  }
+  document.fonts?.ready.then(schedule);
+  update();
+  return;
+ }
  let hidden=false, start=null;
  function hide(){if(!mobile.matches)return;hidden=true;actions.style.display='none';}
  function reveal(){if(!hidden)return;hidden=false;actions.style.removeProperty('display');}
