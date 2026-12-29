@@ -73,66 +73,40 @@ if(dialog&&dialog.showModal){
  dialog.addEventListener('close',()=>{image.removeAttribute('src');opener?.focus();start=null});
 }
 
-/* Keep the contact section clear after navigating to it; restore on user scroll, not anchor animation. */
+/* Quick contact on every screen: hide at the top and near an in-page phone. */
 (() => {
  const actions=document.querySelector('.mobile-contact-actions');
  if(!actions)return;
- const mobile=matchMedia('(max-width:760px)');
- // Homepage: show quick contacts only between the start of scrolling and the contact phone.
- if(actions.hasAttribute('data-scroll-visibility')){
-  const phone=document.querySelector('#kontakt .contact-links a[href^="tel:"]');
-  let frame=0;
-  function update(){
-   frame=0;
-   const viewport=window.visualViewport;
-   const bottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
-   const nearPhone=phone&&phone.getBoundingClientRect().top<=bottom+24;
-   actions.classList.toggle('is-visible',mobile.matches&&window.scrollY>24&&!nearPhone);
-  }
-  function schedule(){if(!frame)frame=requestAnimationFrame(update);}
-  window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',schedule,{passive:true});
-  window.addEventListener('pageshow',schedule);
-  window.addEventListener('load',schedule);
-  mobile.addEventListener('change',schedule);
-  window.visualViewport?.addEventListener('resize',schedule,{passive:true});
-  window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
-  if('ResizeObserver' in window){
-   const observer=new ResizeObserver(schedule);
-   const main=document.querySelector('main');
-   if(main)observer.observe(main);
-   if(phone)observer.observe(phone);
-  }
-  document.fonts?.ready.then(schedule);
-  update();
-  return;
+ const phones=[...document.querySelectorAll('main a[href^="tel:"]')];
+ const finalPhone=phones.find(link=>link.closest('#kontakt,#wycena,.contact'));
+ const otherPhones=phones.filter(link=>link!==finalPhone);
+ let frame=0;
+ function update(){
+  frame=0;
+  const viewport=window.visualViewport;
+  const top=viewport?viewport.offsetTop:0;
+  const bottom=top+(viewport?viewport.height:window.innerHeight);
+  const atFinalPhone=finalPhone&&finalPhone.getBoundingClientRect().top<=bottom+24;
+  const otherPhoneVisible=otherPhones.some(link=>{
+   const rect=link.getBoundingClientRect();
+   return rect.top<=bottom+24&&rect.bottom>=top-24;
+  });
+  actions.classList.toggle('is-visible',window.scrollY>24&&!atFinalPhone&&!otherPhoneVisible);
  }
- let hidden=false, start=null;
- function hide(){if(!mobile.matches)return;hidden=true;actions.style.display='none';}
- function reveal(){if(!hidden)return;hidden=false;actions.style.removeProperty('display');}
- function syncHash(){if(location.hash==='#kontakt')hide();else reveal();}
- document.addEventListener('click',event=>{
-  const link=event.target.closest('a[href]');
-  if(!link||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  const url=new URL(link.href,location.href);
-  if(url.origin===location.origin&&url.hash==='#kontakt')hide();
- });
- window.addEventListener('hashchange',syncHash);
- window.addEventListener('pageshow',syncHash);
- mobile.addEventListener('change',()=>{if(!mobile.matches)reveal();});
- window.addEventListener('touchstart',event=>{
-  start=hidden&&event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null;
- },{passive:true});
- window.addEventListener('touchmove',event=>{
-  if(!hidden||!start||event.touches.length!==1)return;
-  const dx=event.touches[0].clientX-start.x,dy=event.touches[0].clientY-start.y;
-  if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){reveal();start=null;}
- },{passive:true});
- window.addEventListener('touchend',()=>{start=null;},{passive:true});
- window.addEventListener('touchcancel',()=>{start=null;},{passive:true});
- window.addEventListener('wheel',event=>{if(Math.abs(event.deltaY)>Math.abs(event.deltaX))reveal();},{passive:true});
- window.addEventListener('keydown',event=>{
-  if(!event.target.matches?.('input,textarea,select,button,[contenteditable]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key))reveal();
- });
- syncHash();
+ function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ window.addEventListener('pageshow',schedule);
+ window.addEventListener('hashchange',schedule);
+ window.addEventListener('load',schedule);
+ window.visualViewport?.addEventListener('resize',schedule,{passive:true});
+ window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
+ if('ResizeObserver' in window){
+  const observer=new ResizeObserver(schedule);
+  const main=document.querySelector('main');
+  if(main)observer.observe(main);
+  phones.forEach(link=>observer.observe(link));
+ }
+ document.fonts?.ready.then(schedule);
+ update();
 })();
